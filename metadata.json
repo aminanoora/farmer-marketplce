@@ -1,0 +1,6 @@
+{
+  "name": "Krishi Market",
+  "description": "An organic and agricultural direct-to-consumer marketplace connecting local farmers with consumers",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
