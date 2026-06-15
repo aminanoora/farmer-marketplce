@@ -8,16 +8,26 @@ interface ProductGridProps {
   onAddToCart: (product: Product) => void;
   selectedCategoryId: string | null;
   searchQuery: string;
+  onLoadMore?: () => void;
+  onProductClick?: (productId: string) => void;
+  onBuyNow?: (product: Product, quantity?: number) => void;
+  productsList?: Product[];
 }
 
 export default function ProductGrid({
   onAddToCart,
   selectedCategoryId,
   searchQuery,
+  onLoadMore,
+  onProductClick,
+  onBuyNow,
+  productsList,
 }: ProductGridProps) {
   const [activeTab, setActiveTab] = useState<"all" | "organic" | "new" | "nearby">("all");
   const [visibleCount, setVisibleCount] = useState(4);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+
+  const activeProducts = productsList || products;
 
   // Filter tabs
   const tabs = [
@@ -34,7 +44,7 @@ export default function ProductGrid({
   };
 
   // Filter products based on search query, category, and selected tab
-  const filteredProducts = products.filter((p) => {
+  const filteredProducts = activeProducts.filter((p) => {
     // 1. Search Query
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -46,8 +56,12 @@ export default function ProductGrid({
     }
 
     // 2. Category
-    if (selectedCategoryId && p.category !== selectedCategoryId) {
-      return false;
+    if (selectedCategoryId) {
+      if (selectedCategoryId === "organic_specials") {
+        if (!p.isOrganic) return false;
+      } else if (p.category !== selectedCategoryId) {
+        return false;
+      }
     }
 
     // 3. Tab Filter
@@ -126,7 +140,10 @@ export default function ProductGrid({
                 transition={{ duration: 0.3 }}
                 className="flex flex-col group bg-cream-lowest border border-outline-variant rounded-2xl overflow-hidden hover:shadow-xl hover:border-outline transition-all duration-300 relative"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-cream-container">
+                <div 
+                  onClick={() => onProductClick?.(product.id)}
+                  className="relative aspect-[4/3] overflow-hidden bg-cream-container cursor-pointer"
+                >
                   <img
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     src={product.imageUrl}
@@ -154,7 +171,10 @@ export default function ProductGrid({
 
                 <div className="p-5 flex flex-col flex-grow">
                   <div className="flex justify-between items-start mb-2 gap-2">
-                    <h5 className="font-serif text-md md:text-lg font-bold text-primary group-hover:text-secondary transition-colors duration-200 line-clamp-1">
+                    <h5 
+                      onClick={() => onProductClick?.(product.id)}
+                      className="font-serif text-md md:text-lg font-bold text-primary group-hover:text-secondary hover:underline transition-colors duration-200 line-clamp-1 cursor-pointer"
+                    >
                       {product.name}
                     </h5>
                     <span className="text-harvest font-serif text-md md:text-lg font-semibold shrink-0">
@@ -173,26 +193,37 @@ export default function ProductGrid({
                     </div>
                   </div>
 
-                  {/* Add to Cart with success feedback state */}
-                  <button
-                    onClick={() => handleAddToCart(product)}
-                    disabled={!product.inStock}
-                    className={`mt-auto w-full py-3 font-semibold text-xs rounded-xl active:scale-95 transition-all cursor-pointer duration-150 flex items-center justify-center gap-2 ${
-                      !product.inStock
-                        ? "bg-cream-container text-outline cursor-not-allowed"
-                        : justAddedId === product.id
-                        ? "bg-emerald-600 text-cream-lowest shadow-md"
-                        : "bg-primary text-cream-lowest hover:bg-primary-container"
-                    }`}
-                  >
-                    {justAddedId === product.id ? (
-                      <>
-                        <ShoppingCart className="h-4 w-4 animate-bounce" /> Added!
-                      </>
-                    ) : (
-                      <>Add to Cart</>
+                  {/* Actions Block: Add to Cart and Buy Now */}
+                  <div className="mt-auto flex gap-2 w-full select-none">
+                    <button
+                      onClick={() => handleAddToCart(product)}
+                      disabled={!product.inStock}
+                      className={`flex-1 py-3 font-semibold text-xs rounded-xl active:scale-95 transition-all cursor-pointer duration-150 flex items-center justify-center gap-1.5 ${
+                        !product.inStock
+                          ? "bg-cream-container text-outline cursor-not-allowed w-full"
+                          : justAddedId === product.id
+                          ? "bg-emerald-600 text-cream-lowest shadow-sm"
+                          : "bg-primary text-cream-lowest hover:bg-primary-container"
+                      }`}
+                    >
+                      {justAddedId === product.id ? (
+                        <>
+                          <ShoppingCart className="h-3.5 w-3.5 animate-bounce shrink-0" /> Added!
+                        </>
+                      ) : (
+                        <>Add to Cart</>
+                      )}
+                    </button>
+                    {product.inStock && onBuyNow && (
+                      <button
+                        onClick={() => onBuyNow(product, 1)}
+                        className="px-4 py-3 bg-[#875d40] text-cream-lowest hover:bg-primary text-xs font-bold rounded-xl transition-all cursor-pointer active:scale-[0.97] whitespace-nowrap"
+                        title="Buy Now"
+                      >
+                        Buy Now
+                      </button>
                     )}
-                  </button>
+                  </div>
                 </div>
               </motion.div>
             ))}
@@ -203,7 +234,13 @@ export default function ProductGrid({
       {hasMore && (
         <div className="mt-16 text-center">
           <button
-            onClick={() => setVisibleCount((prev) => prev + 4)}
+            onClick={() => {
+              if (onLoadMore) {
+                onLoadMore();
+              } else {
+                setVisibleCount((prev) => prev + 4);
+              }
+            }}
             className="px-10 py-4 bg-cream-container hover:bg-cream-high text-primary font-bold text-xs rounded-xl transition-all inline-flex items-center gap-2 cursor-pointer border border-outline-variant/50"
           >
             Load More Products

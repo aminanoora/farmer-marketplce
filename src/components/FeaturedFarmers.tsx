@@ -5,9 +5,10 @@ import { motion } from "motion/react";
 
 interface FeaturedFarmersProps {
   onViewProfile: (farmer: Farmer) => void;
+  onViewAllFarmers: () => void;
 }
 
-export default function FeaturedFarmers({ onViewProfile }: FeaturedFarmersProps) {
+export default function FeaturedFarmers({ onViewProfile, onViewAllFarmers }: FeaturedFarmersProps) {
   return (
     <section className="bg-cream-low py-16 font-sans">
       <div className="max-w-7xl mx-auto px-4 md:px-12">
@@ -20,9 +21,13 @@ export default function FeaturedFarmers({ onViewProfile }: FeaturedFarmersProps)
               Meet the people bringing fresh, honest food from their soil to your table.
             </p>
           </div>
-          <div className="text-xs font-semibold text-secondary/80 mt-2 md:mt-0">
-            Swipe or scroll right to see all ➔
-          </div>
+          <button
+            onClick={onViewAllFarmers}
+            className="text-xs font-black text-cream-lowest bg-primary hover:bg-primary-container px-5 py-3 rounded-full mt-2 md:mt-0 transition-all duration-200 cursor-pointer active:scale-95 shadow-sm select-none hover:-translate-y-0.5 tracking-wider uppercase inline-flex items-center gap-1.5 shrink-0"
+            style={{ fontFamily: 'var(--font-sans)', outline: 'none' }}
+          >
+            See All Farmers ➔
+          </button>
         </div>
 
         {/* Horizontal scroll list */}

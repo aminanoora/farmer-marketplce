@@ -11,6 +11,7 @@ export interface Farmer {
   totalSales: number;
   isVerified: boolean;
   speciality: string;
+  isBlocked?: boolean;
 }
 
 export interface Product {

@@ -1,13 +1,17 @@
-import { ShoppingBasket, User, Menu, X } from "lucide-react";
+import { ShoppingBasket, User, Menu, X, Heart } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 
 interface NavbarProps {
   cartItemsCount: number;
   onCartToggle: () => void;
+  wishlistItemsCount: number;
+  onWishlistToggle: () => void;
   activeSection: string;
   setActiveSection: (sec: string) => void;
   userEmail?: string;
+  userAvatar?: string;
+  userRole?: "consumer" | "farmer";
   onUserClick?: () => void;
   onOpenAuth?: (isSignUp: boolean) => void;
   onSignOut?: () => void;
@@ -16,9 +20,13 @@ interface NavbarProps {
 export default function Navbar({
   cartItemsCount,
   onCartToggle,
+  wishlistItemsCount,
+  onWishlistToggle,
   activeSection,
   setActiveSection,
   userEmail,
+  userAvatar,
+  userRole,
   onUserClick,
   onOpenAuth,
   onSignOut,
@@ -78,20 +86,32 @@ export default function Navbar({
 
         {/* Action icons */}
         <div className="flex items-center gap-2 sm:gap-4">
-          {userEmail && (
-            <button
-              onClick={onCartToggle}
-              className="group relative flex h-10 w-10 items-center justify-center rounded-full text-primary hover:bg-cream-high active:scale-95 transition-all duration-150 cursor-pointer"
-              aria-label="Shopping Cart"
-            >
-              <ShoppingBasket className="h-6 w-6 transition-transform group-hover:scale-105" />
-              {cartItemsCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-harvest text-[10px] font-bold text-cream-lowest animate-bounce">
-                  {cartItemsCount}
-                </span>
-              )}
-            </button>
-          )}
+          {/* Wishlist Button */}
+          <button
+            onClick={onWishlistToggle}
+            className="group relative flex h-10 w-10 items-center justify-center rounded-full text-primary hover:bg-cream-high active:scale-95 transition-all duration-150 cursor-pointer"
+            aria-label="Wishlist"
+          >
+            <Heart className={`h-5 w-5 transition-transform group-hover:scale-105 text-rose-500 ${wishlistItemsCount > 0 ? "fill-current" : ""}`} />
+            {wishlistItemsCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-cream-lowest">
+                {wishlistItemsCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={onCartToggle}
+            className="group relative flex h-10 w-10 items-center justify-center rounded-full text-primary hover:bg-cream-high active:scale-95 transition-all duration-150 cursor-pointer"
+            aria-label="Shopping Cart"
+          >
+            <ShoppingBasket className="h-6 w-6 transition-transform group-hover:scale-105" />
+            {cartItemsCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-harvest text-[10px] font-bold text-cream-lowest animate-bounce">
+                {cartItemsCount}
+              </span>
+            )}
+          </button>
 
           {userEmail ? (
             <div className="relative group/user flex items-center gap-2">
@@ -100,8 +120,12 @@ export default function Navbar({
                 className="flex items-center gap-2 rounded-full p-1.5 text-primary hover:bg-cream-high active:scale-95 transition-all duration-150 cursor-pointer border border-transparent hover:border-outline-variant"
                 aria-label="User Account"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <User className="h-4.5 w-4.5" />
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary overflow-hidden border border-primary/10">
+                  {userAvatar ? (
+                    <img src={userAvatar} alt="User Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                  ) : (
+                    <User className="h-4.5 w-4.5" />
+                  )}
                 </div>
                 <span className="hidden lg:inline text-xs font-semibold max-w-[120px] truncate text-on-surface-variant">
                   {userEmail.split("@")[0]}
@@ -114,7 +138,7 @@ export default function Navbar({
                   onClick={onUserClick}
                   className="w-full text-left px-3 py-2 text-xs font-bold text-on-surface-variant hover:bg-cream-low rounded-lg transition-colors cursor-pointer"
                 >
-                  My Co-op Profile
+                  {userRole === "farmer" ? "Farmer Settings" : "My Co-op Profile"}
                 </button>
                 <div className="h-px bg-outline-variant/60 my-1" />
                 <button
@@ -194,7 +218,7 @@ export default function Navbar({
                 }}
                 className="w-full text-left py-2.5 text-xs font-bold text-primary hover:underline block"
               >
-                My Co-op Profile
+                {userRole === "farmer" ? "Farmer Settings" : "My Co-op Profile"}
               </button>
               <button
                 onClick={() => {
