@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 
 interface AdminLoginPageProps {
   onNavigateTo: (path: string) => void;
-  onLoginSuccess: (email: string, name: string, role: string) => void;
+  onLoginSuccess: (email: string, name: string, role: "admin" | "consumer" | "farmer") => void;
   setNotification: (msg: string | null) => void;
 }
 

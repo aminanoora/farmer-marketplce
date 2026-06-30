@@ -1,24 +1,14 @@
 import { X, Trash2, ShoppingCart, Heart, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
-import { Product } from "../types";
+import { useWishlist } from "../contexts/WishlistContext";
+import { useCart } from "../contexts/CartContext";
+import { useNavigate } from "react-router-dom";
 
-interface WishlistSliderProps {
-  isOpen: boolean;
-  onClose: () => void;
-  wishlistItems: Product[];
-  onRemoveFromWishlist: (productId: string) => void;
-  onAddToCart: (product: Product, quantity?: number) => void;
-  onProductClick: (productId: string) => void;
-}
+export default function WishlistSlider({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const { wishlist, removeFromWishlist } = useWishlist();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
 
-export default function WishlistSlider({
-  isOpen,
-  onClose,
-  wishlistItems,
-  onRemoveFromWishlist,
-  onAddToCart,
-  onProductClick,
-}: WishlistSliderProps) {
   if (!isOpen) return null;
 
   return (
@@ -55,7 +45,7 @@ export default function WishlistSlider({
 
           {/* List Contents */}
           <div className="flex-1 overflow-y-auto py-6 px-6 custom-scrollbar space-y-6">
-            {wishlistItems.length === 0 ? (
+            {wishlist.length === 0 ? (
               <div className="text-center py-20 flex flex-col items-center justify-center">
                 <div className="w-16 h-16 rounded-full bg-cream-container flex items-center justify-center mb-4 text-outline">
                   <Heart className="h-8 w-8 text-outline" />
@@ -73,14 +63,14 @@ export default function WishlistSlider({
               </div>
             ) : (
               <div className="space-y-4">
-                {wishlistItems.map((product) => (
+                {wishlist.map((product) => (
                   <div
                     key={product.id}
                     className="flex gap-4 p-3 bg-cream-low/50 rounded-xl border border-outline-variant/50 relative group"
                   >
                     <div 
                       onClick={() => {
-                        onProductClick(product.id);
+                        navigate(`/products/details/${product.id}`);
                         onClose();
                       }}
                       className="h-18 w-18 rounded-lg overflow-hidden shrink-0 bg-cream-container cursor-pointer"
@@ -95,7 +85,7 @@ export default function WishlistSlider({
                     <div className="flex-1 flex flex-col justify-between">
                       <div 
                         onClick={() => {
-                          onProductClick(product.id);
+                          navigate(`/products/details/${product.id}`);
                           onClose();
                         }}
                         className="cursor-pointer"
@@ -111,7 +101,7 @@ export default function WishlistSlider({
                       <div className="flex items-center gap-2 mt-2">
                         <button
                           onClick={() => {
-                            onAddToCart(product, 1);
+                            addToCart(product, 1);
                           }}
                           className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-cream-lowest text-[10px] font-black uppercase tracking-wider rounded-lg hover:bg-primary-container active:scale-95 transition-all cursor-pointer"
                         >
@@ -119,7 +109,7 @@ export default function WishlistSlider({
                         </button>
                         <button
                           onClick={() => {
-                            onProductClick(product.id);
+                            navigate(`/products/details/${product.id}`);
                             onClose();
                           }}
                           className="flex items-center gap-1 px-3 py-1.5 border border-outline-variant text-[10px] text-primary font-black uppercase tracking-wider rounded-lg hover:bg-cream-high transition-all cursor-pointer"
@@ -131,7 +121,7 @@ export default function WishlistSlider({
 
                     {/* Remove from wishlist */}
                     <button
-                      onClick={() => onRemoveFromWishlist(product.id)}
+                      onClick={() => removeFromWishlist(product.id)}
                       className="absolute top-2 right-2 p-1.5 rounded-lg text-outline/65 hover:text-rose-600 hover:bg-rose-50 cursor-pointer hidden group-hover:block transition-all"
                       title="Remove"
                     >

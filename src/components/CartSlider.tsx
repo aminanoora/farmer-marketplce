@@ -1,31 +1,13 @@
 import { X, Minus, Plus, Trash2, ShieldCheck, ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
-import { CartItem } from "../types";
+import { useCart } from "../contexts/CartContext";
 
-interface CartSliderProps {
-  isOpen: boolean;
-  onClose: () => void;
-  cartItems: CartItem[];
-  onUpdateQuantity: (productId: string, delta: number) => void;
-  onRemove: (productId: string) => void;
-  onCheckout: () => void;
-}
+export default function CartSlider({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const { cart, updateQuantity, removeItem, clearCart, cartSubtotal } = useCart();
 
-export default function CartSlider({
-  isOpen,
-  onClose,
-  cartItems,
-  onUpdateQuantity,
-  onRemove,
-  onCheckout,
-}: CartSliderProps) {
   if (!isOpen) return null;
 
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
-  );
-
+  const subtotal = cartSubtotal;
   const deliveryFee = subtotal > 150 ? 0 : 35;
   const platformCharge = 10;
   const total = subtotal + deliveryFee + platformCharge;
@@ -64,7 +46,7 @@ export default function CartSlider({
 
           {/* Cart Contents */}
           <div className="flex-1 overflow-y-auto py-6 px-6 custom-scrollbar space-y-6">
-            {cartItems.length === 0 ? (
+            {cart.length === 0 ? (
               <div className="text-center py-20 flex flex-col items-center justify-center">
                 <div className="w-16 h-16 rounded-full bg-cream-container flex items-center justify-center mb-4 text-outline">
                   <ShoppingCart className="h-8 w-8" />
@@ -82,7 +64,7 @@ export default function CartSlider({
               </div>
             ) : (
               <div className="space-y-4">
-                {cartItems.map((item) => (
+                {cart.map((item) => (
                   <div
                     key={item.product.id}
                     className="flex gap-4 p-3 bg-cream-low/50 rounded-xl border border-outline-variant/50 relative group"
@@ -109,7 +91,7 @@ export default function CartSlider({
                         {/* Adjust qty */}
                         <div className="flex items-center border border-outline-variant rounded-full p-0.5 bg-cream-lowest">
                           <button
-                            onClick={() => onUpdateQuantity(item.product.id, -1)}
+                            onClick={() => updateQuantity(item.product.id, -1)}
                             className="p-1 text-outline hover:text-primary rounded-full hover:bg-cream-low transition-all cursor-pointer"
                           >
                             <Minus className="h-3.5 w-3.5" />
@@ -118,7 +100,7 @@ export default function CartSlider({
                             {item.quantity}
                           </span>
                           <button
-                            onClick={() => onUpdateQuantity(item.product.id, 1)}
+                            onClick={() => updateQuantity(item.product.id, 1)}
                             className="p-1 text-outline hover:text-primary rounded-full hover:bg-cream-low transition-all cursor-pointer"
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -133,7 +115,7 @@ export default function CartSlider({
 
                     {/* Delete item */}
                     <button
-                      onClick={() => onRemove(item.product.id)}
+                      onClick={() => removeItem(item.product.id)}
                       className="absolute top-2 right-2 p-1.5 rounded-lg text-outline/60 hover:text-red-500 hover:bg-red-50 cursor-pointer hidden group-hover:block transition-all"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -145,7 +127,7 @@ export default function CartSlider({
           </div>
 
           {/* Footer Receipt Summary */}
-          {cartItems.length > 0 && (
+          {cart.length > 0 && (
             <div className="border-t border-outline-variant bg-cream-low/95 p-6 space-y-4 shrink-0">
               <div className="space-y-2 text-xs text-on-surface-variant font-medium">
                 <div className="flex justify-between">
@@ -156,7 +138,7 @@ export default function CartSlider({
                   <span>Delivery Charge</span>
                   <span className="text-primary font-bold">
                     {deliveryFee === 0 ? (
-                      <span className="text-emerald-600 font-bold">FREE (Orders &gt; ₹150)</span>
+                      <span className="text-emerald-600 font-bold">FREE (Orders > ₹150)</span>
                     ) : (
                       `₹${deliveryFee}`
                     )}
@@ -181,7 +163,10 @@ export default function CartSlider({
               </div>
 
               <button
-                onClick={onCheckout}
+                onClick={() => {
+                  // Navigate to checkout page
+                  window.location.href = "/products/checkout";
+                }}
                 className="w-full py-4 bg-primary text-cream-lowest font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-primary-container leading-none transform active:scale-[0.98] transition-all cursor-pointer text-center block shadow-lg"
               >
                 Proceed to Checkout

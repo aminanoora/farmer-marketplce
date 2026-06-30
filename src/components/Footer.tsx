@@ -1,7 +1,7 @@
 import { Heart } from "lucide-react";
 
 interface FooterProps {
-  onLinkClick: (link: string) => void;
+  onLinkClick?: (link: string) => void;
 }
 
 export default function Footer({ onLinkClick }: FooterProps) {
